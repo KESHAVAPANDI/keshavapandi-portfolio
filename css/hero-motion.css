@@ -1,0 +1,250 @@
+/* ==========================================================================
+   HERO MOTION — Combined entrance + scroll curtain
+   Combines three reference heroes:
+   1. CoMinVi — inset hairline frame expanding to full-bleed, ghost wordmark
+   2. Lassie  — hero pins while the next section slides over it (curtain);
+                the hero content scrolls away 1:1 under the header
+   7. United Carriers — concentric rings expanding from the centre, a
+      circular reveal, and a headline wipe (gradient resolving to solid)
+   All hidden states live under html.hero-animating + .hero-armed, so if
+   this module never runs the plain hero simply shows. Nothing here changes
+   the hero content, copy, or the rest of the page.
+   ========================================================================== */
+
+/* --- Base: the hero becomes a full-viewport stage ------------------------ */
+.hero-motion .hero-section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.hero-motion .hero-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 42%, rgba(56, 189, 248, 0.07) 0%, transparent 70%);
+}
+
+[data-theme="light"] .hero-motion .hero-frame {
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 42%, rgba(2, 132, 199, 0.05) 0%, transparent 70%);
+}
+
+.hero-motion .hero-clip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-top: calc(var(--header-height) + 1.5rem);
+  padding-bottom: 2.5rem;
+  will-change: clip-path;
+}
+
+.hero-motion .hero-scroll-content {
+  width: 100%;
+  will-change: transform;
+}
+
+/* --- Entrance: frame + rings + ghost (only when armed) ------------------- */
+html.hero-animating .hero-motion.hero-armed .hero-frame {
+  animation: hero-frame-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+@keyframes hero-frame-in {
+  from {
+    clip-path: inset(20px round 12px);
+    border-color: var(--border-medium);
+  }
+  70% { border-color: var(--border-medium); }
+  to {
+    clip-path: inset(0 round 0);
+    border-color: transparent;
+  }
+}
+
+.hero-motion .hero-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-motion .hero-rings i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  border: 1px solid color-mix(in srgb, var(--accent-cyan) 32%, transparent);
+  opacity: 0;
+}
+
+html.hero-animating .hero-motion.hero-armed .hero-rings i {
+  animation: hero-ring 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html.hero-animating .hero-motion.hero-armed .hero-rings i:nth-child(1) { width: 56vmin; height: 56vmin; animation-delay: 0s; }
+html.hero-animating .hero-motion.hero-armed .hero-rings i:nth-child(2) { width: 89vmin; height: 89vmin; animation-delay: 0.09s; }
+html.hero-animating .hero-motion.hero-armed .hero-rings i:nth-child(3) { width: 122vmin; height: 122vmin; animation-delay: 0.18s; }
+html.hero-animating .hero-motion.hero-armed .hero-rings i:nth-child(4) { width: 152vmin; height: 152vmin; animation-delay: 0.27s; }
+html.hero-animating .hero-motion.hero-armed .hero-rings i:nth-child(5) { width: 180vmin; height: 180vmin; animation-delay: 0.36s; }
+
+@keyframes hero-ring {
+  0% { transform: translate(-50%, -50%) scale(0.1); opacity: 0; }
+  12% { opacity: 0.55; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+}
+
+.hero-motion .hero-ghost {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(5rem, 18vw, 11rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="light"] .hero-motion .hero-ghost {
+  -webkit-text-stroke: 1px rgba(15, 23, 42, 0.18);
+}
+
+html.hero-animating .hero-motion.hero-armed .hero-ghost {
+  animation: hero-ghost 0.8s ease-out 0.05s both;
+}
+
+@keyframes hero-ghost {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.02); }
+}
+
+/* --- Entrance: circular reveal ------------------------------------------- */
+html.hero-animating .hero-motion.hero-armed .hero-clip {
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+
+html.hero-animating .hero-motion.hero-armed.hero-entered .hero-clip {
+  clip-path: circle(100% at 50% 50%);
+}
+
+/* --- Entrance: headline wipe (gradient copy resolves to solid) ---------- */
+.hero-motion .hero-title-wrap {
+  display: grid;
+  margin-bottom: 0.65rem;
+}
+
+.hero-motion .hero-title-wrap .hero-title {
+  grid-area: 1 / 1;
+  margin-bottom: 0;
+}
+
+.hero-motion .hero-title--ghost {
+  display: none;
+}
+
+html.hero-animating .hero-motion.hero-armed .hero-title--ghost {
+  display: block;
+  background: var(--gradient-text-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(-12% 102% -12% 0);
+}
+
+html.hero-animating .hero-motion.hero-armed.hero-entered .hero-title--ghost {
+  clip-path: inset(-12% -2% -12% 0);
+  opacity: 0;
+  transition:
+    clip-path 1s cubic-bezier(0.16, 1, 0.3, 1) 0.85s,
+    opacity 0.35s ease 1.9s;
+}
+
+html.hero-animating .hero-motion.hero-armed .hero-title--solid {
+  opacity: 0;
+}
+
+html.hero-animating .hero-motion.hero-armed.hero-entered .hero-title--solid {
+  opacity: 1;
+  transition: opacity 0.45s ease 1.75s;
+}
+
+/* --- Entrance: content stagger ------------------------------------------- */
+html.hero-animating .hero-motion.hero-armed .hero-stagger {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s);
+}
+
+html.hero-animating .hero-motion.hero-armed.hero-entered .hero-stagger {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Metrics strip joins the entrance a touch later (it already has its own
+   reveal-on-scroll transition; this only delays it during the entrance). */
+html.hero-animating .hero-motion.hero-armed .hero-metrics {
+  transition-delay: 1.35s;
+}
+
+/* --- Scroll curtain (Lassie): hero pins, next section slides over ------- */
+html.hero-curtain .hero-motion .hero-section {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+}
+
+html.hero-curtain #about {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, 0.45);
+}
+
+/* Once fully covered, the hero leaves the sticky flow and hides, so it
+   never shows through the transparent sections further down the page. */
+html.hero-curtain .hero-motion.hero-passed .hero-section {
+  position: relative;
+  visibility: hidden;
+}
+
+/* --- Small screens: tighter frame, entrance still plays ------------------ */
+@media (max-width: 768px) {
+  .hero-motion .hero-clip {
+    padding-top: calc(var(--header-height) + 1.25rem);
+    padding-bottom: 2rem;
+  }
+
+  @keyframes hero-frame-in {
+    from {
+      clip-path: inset(12px round 10px);
+      border-color: var(--border-medium);
+    }
+    70% { border-color: var(--border-medium); }
+    to {
+      clip-path: inset(0 round 0);
+      border-color: transparent;
+    }
+  }
+}
+
+/* --- Reduced motion: the global rule already flattens animations; the
+   curtain is disabled by JS, which leaves the hero static. ---------------- */
+.hero-motion.hero-static .hero-section {
+  position: relative;
+}

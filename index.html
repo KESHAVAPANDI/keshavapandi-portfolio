@@ -61,6 +61,7 @@
   <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/hero-motion.css">
 
   <!-- Immediate Theme Engine Initialization (Prevents FOUC) -->
   <script>
@@ -69,6 +70,13 @@
         var saved = localStorage.getItem('portfolio-theme');
         var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+      // Arm the hero entrance early (no flash): the motion module decides
+      // whether the entrance actually plays; if it never runs, the armed
+      // states never apply and the plain hero shows.
+      try {
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduceMotion) document.documentElement.classList.add('hero-animating');
       } catch (e) {}
     })();
   </script>
@@ -173,27 +181,35 @@
     <!-- ==========================================
          HERO SECTION
          ========================================== -->
-    <section class="hero-section" id="home">
+    <section class="hero-section hero-motion" id="home">
+      <div class="hero-frame">
+        <div class="hero-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="hero-ghost" aria-hidden="true">KP</div>
+        <div class="hero-clip">
+          <div class="hero-scroll-content">
       <div class="container">
         <div class="hero-grid">
           <div class="hero-content">
-            <div class="status-pill">
+            <div class="status-pill hero-stagger" style="--d: 1s;">
               <span class="status-dot"></span>
               <span>Available for AI & Engineering Roles</span>
             </div>
 
-            <p class="hero-greeting">Hi, I am</p>
-            <h1 class="hero-title"><span class="hero-name-primary">Keshava Pandi</span> <span class="hero-name-suffix">A S</span></h1>
+            <p class="hero-greeting hero-stagger" style="--d: 1.08s;">Hi, I am</p>
+            <div class="hero-title-wrap">
+              <h1 class="hero-title hero-title--ghost" aria-hidden="true"><span class="hero-name-primary">Keshava Pandi</span> <span class="hero-name-suffix">A S</span></h1>
+              <h1 class="hero-title hero-title--solid"><span class="hero-name-primary">Keshava Pandi</span> <span class="hero-name-suffix">A S</span></h1>
+            </div>
             
-            <div class="hero-role-wrapper">
+            <div class="hero-role-wrapper hero-stagger" style="--d: 1.16s;">
               <span class="typewriter-text" id="hero-typewriter">AI Engineer</span>
             </div>
 
-            <p class="hero-desc">
+            <p class="hero-desc hero-stagger" style="--d: 1.24s;">
               I engineer intelligent systems, computer vision inspection pipelines, and robust full-stack applications. Focused on model training, validation, and production deployment from concept to delivery.
             </p>
 
-            <div class="hero-actions">
+            <div class="hero-actions hero-stagger" style="--d: 1.32s;">
               <a href="#projects" class="btn btn-primary">
                 Explore Projects
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -206,7 +222,7 @@
           </div>
 
           <!-- Hero Visual: Dynamic Terminal Profile -->
-          <div class="hero-visual">
+          <div class="hero-visual hero-stagger" style="--d: 1.28s;">
             <div class="hero-code-card">
               <div class="code-header">
                 <div class="code-dots">
@@ -249,6 +265,9 @@
           <div class="metric-item">
             <span class="metric-number text-gradient">3 Internships</span>
             <span class="metric-label">Orange Automation · RBG AI · Oxyher</span>
+          </div>
+        </div>
+      </div>
           </div>
         </div>
       </div>
@@ -641,6 +660,7 @@
   <script src="js/components/mediaViewer.js"></script>
   <script src="js/components/projectCards.js"></script>
   <script src="js/components/contactForm.js"></script>
+  <script src="js/components/heroMotion.js"></script>
   <script src="assets/profile/profile-photo.js"></script>
   <script src="js/main.js"></script>
 </body>

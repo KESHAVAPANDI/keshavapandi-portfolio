@@ -44,8 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. Navigation & Scroll Spy
   initNavigation();
 
-  // 8. Typewriter Hero Animation
-  initTypewriter();
+  // 8. Typewriter Hero Animation (starts after the hero entrance)
+  initTypewriterGated();
 
   // 9. Scroll Reveal Observer
   initScrollReveal();
@@ -215,6 +215,27 @@ function initNavigation() {
   }, observerOptions);
 
   sections.forEach(section => observer.observe(section));
+}
+
+/* ==========================================================================
+   TYPEWRITER HERO ANIMATION (GATED ON THE HERO ENTRANCE)
+   The hero motion module dispatches `hero:entered` once the entrance has
+   revealed the role line. The fallback timeout means the typewriter never
+   stalls if that event never arrives.
+   ========================================================================== */
+function initTypewriterGated() {
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    initTypewriter();
+  }
+  if (window.__heroEntered) {
+    start();
+    return;
+  }
+  window.addEventListener('hero:entered', start, { once: true });
+  setTimeout(start, 3000);
 }
 
 /* ==========================================================================
