@@ -245,6 +245,35 @@ html.hero-curtain .hero-section.hero-motion.hero-passed {
   }
 }
 
+/* --- Phones/tablets: the hero content stacks taller than the viewport,
+   so the absolute frame/clip (which take the content out of flow) clip
+   the top and bottom of it. Put the frame and clip back in flow so the
+   section grows with the content, keep the frame at least a full screen
+   tall, and drop the circular mask (it cannot cover a tall stacked hero
+   evenly); the stagger carries the entrance. --------------------------- */
+@media (max-width: 992px) {
+  .hero-motion .hero-frame {
+    position: relative;
+    inset: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-motion .hero-clip {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+
+  html.hero-animating .hero-motion.hero-armed .hero-clip,
+  html.hero-animating .hero-motion.hero-armed.hero-entered .hero-clip {
+    clip-path: none;
+    transition: none;
+  }
+}
+
 /* --- Reduced motion: the global rule already flattens animations; the
    curtain is disabled by JS, which leaves the hero static. ---------------- */
 .hero-section.hero-motion.hero-static {
