@@ -55,7 +55,7 @@
     var wide = window.matchMedia('(min-width: 993px)').matches;
     var tall = window.innerHeight >= 700;
     heroHeight = section.offsetHeight;
-    var fits = heroHeight <= window.innerHeight + 4;
+    var fits = heroHeight <= window.innerHeight + 24;
     curtain = wide && tall && fits && !reduceMotion;
     root.classList.toggle('hero-curtain', curtain);
     if (!curtain) {

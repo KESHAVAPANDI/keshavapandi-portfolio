@@ -12,7 +12,11 @@
    ========================================================================== */
 
 /* --- Base: the hero becomes a full-viewport stage ------------------------ */
-.hero-motion .hero-section {
+/* NOTE: the section itself carries BOTH classes (.hero-section.hero-motion),
+   so these must be compound selectors, not descendants. A descendant
+   selector like ".hero-motion .hero-section" never matches the section,
+   which is why the 100vh stage and the sticky pin never applied. */
+.hero-section.hero-motion {
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
@@ -157,6 +161,8 @@ html.hero-animating .hero-motion.hero-armed.hero-entered .hero-clip {
 
 html.hero-animating .hero-motion.hero-armed .hero-title--ghost {
   display: block;
+  position: relative;
+  z-index: 1;
   background: var(--gradient-text-accent);
   -webkit-background-clip: text;
   background-clip: text;
@@ -172,14 +178,10 @@ html.hero-animating .hero-motion.hero-armed.hero-entered .hero-title--ghost {
     opacity 0.35s ease 1.5s;
 }
 
-html.hero-animating .hero-motion.hero-armed .hero-title--solid {
-  opacity: 0;
-}
-
-html.hero-animating .hero-motion.hero-armed.hero-entered .hero-title--solid {
-  opacity: 1;
-  transition: opacity 0.45s ease 1.35s;
-}
+/* The solid name is always visible: it is the first thing the visitor
+   sees, and the gradient ghost sweeps across it instead of revealing it.
+   (Hiding the solid until 1.35s let the name read as blank while the
+   pill was already in, so the name can never be hidden again.) */
 
 /* --- Entrance: content stagger ------------------------------------------- */
 html.hero-animating .hero-motion.hero-armed .hero-stagger {
@@ -202,7 +204,7 @@ html.hero-animating .hero-motion.hero-armed .hero-metrics {
 }
 
 /* --- Scroll curtain (Lassie): hero pins, next section slides over ------- */
-html.hero-curtain .hero-motion .hero-section {
+html.hero-curtain .hero-section.hero-motion {
   position: sticky;
   top: 0;
   z-index: 0;
@@ -218,7 +220,7 @@ html.hero-curtain #about {
 
 /* Once fully covered, the hero leaves the sticky flow and hides, so it
    never shows through the transparent sections further down the page. */
-html.hero-curtain .hero-motion.hero-passed .hero-section {
+html.hero-curtain .hero-section.hero-motion.hero-passed {
   position: relative;
   visibility: hidden;
 }
@@ -245,6 +247,6 @@ html.hero-curtain .hero-motion.hero-passed .hero-section {
 
 /* --- Reduced motion: the global rule already flattens animations; the
    curtain is disabled by JS, which leaves the hero static. ---------------- */
-.hero-motion.hero-static .hero-section {
+.hero-section.hero-motion.hero-static {
   position: relative;
 }
