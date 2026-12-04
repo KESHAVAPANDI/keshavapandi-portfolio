@@ -29,7 +29,7 @@
     // The role line is visible by now; start the typewriter.
     setTimeout(function () {
       window.dispatchEvent(new CustomEvent('hero:entered'));
-    }, 1700);
+    }, 2000);
   }
 
   if (reduceMotion || deepLink) {
